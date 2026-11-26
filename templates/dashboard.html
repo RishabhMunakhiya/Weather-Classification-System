@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}Model Insights{% endblock %}
+
+{% block content %}
+<section class="page-section">
+    <div class="container">
+        <div class="page-header">
+            <div>
+                <h1 class="page-title">Model Insights</h1>
+                <p class="page-subtitle">Logistic Regression evaluation on {{ "{:,}".format(metrics.test_size) }} held-out test records.</p>
+            </div>
+            <a href="{{ url_for('predict') }}" class="btn btn-primary">Check Weather</a>
+        </div>
+
+        <!-- Primary Evaluation KPIs -->
+        <div class="kpi-grid">
+            <div class="glass-card kpi-card">
+                <div class="kpi-label">Model Accuracy</div>
+                <div class="kpi-value kpi-accent tabular-nums">{{ metrics.accuracy_pct }}%</div>
+            </div>
+            <div class="glass-card kpi-card">
+                <div class="kpi-label">Macro Precision</div>
+                <div class="kpi-value tabular-nums">{{ metrics.precision_pct }}%</div>
+            </div>
+            <div class="glass-card kpi-card">
+                <div class="kpi-label">Macro Recall</div>
+                <div class="kpi-value tabular-nums">{{ metrics.recall_pct }}%</div>
+            </div>
+            <div class="glass-card kpi-card">
+                <div class="kpi-label">Macro F1-Score</div>
+                <div class="kpi-value tabular-nums">{{ metrics.f1_pct }}%</div>
+            </div>
+        </div>
+
+        <!-- Dataset & Feature Specs -->
+        <div class="spec-strip">
+            <div class="glass-card spec-card">
+                <span class="spec-label">Dataset Size</span>
+                <span class="spec-val tabular-nums">{{ "{:,}".format(metrics.dataset_size) }}</span>
+            </div>
+            <div class="glass-card spec-card">
+                <span class="spec-label">Input Features</span>
+                <span class="spec-val tabular-nums">{{ metrics.num_features }}</span>
+            </div>
+            <div class="glass-card spec-card">
+                <span class="spec-label">Output Classes</span>
+                <span class="spec-val tabular-nums">{{ metrics.num_classes }}</span>
+            </div>
+        </div>
+
+        <!-- Charts Grid -->
+        <div class="charts-grid">
+            <div class="glass-card chart-card">
+                <h2 class="chart-title">Confusion Matrix</h2>
+                <p class="chart-caption">Actual vs. predicted conditions on the {{ "{:,}".format(metrics.test_size) }}-row test set</p>
+                <div class="chart-img-frame">
+                    <img src="{{ url_for('static', filename='images/confusion_matrix.png') }}" alt="Confusion Matrix Heatmap">
+                </div>
+            </div>
+
+            <div class="glass-card chart-card">
+                <h2 class="chart-title">Classification Performance</h2>
+                <p class="chart-caption">Precision, recall, and F1-score by weather condition</p>
+                <div class="chart-img-frame">
+                    <img src="{{ url_for('static', filename='images/performance_chart.png') }}" alt="Per-Class Performance Chart">
+                </div>
+            </div>
+        </div>
+
+        <div class="charts-grid">
+            <div class="glass-card chart-card">
+                <h2 class="chart-title">Weather Class Distribution</h2>
+                <p class="chart-caption">Sample balance across all {{ "{:,}".format(metrics.dataset_size) }} dataset records</p>
+                <div class="chart-img-frame">
+                    <img src="{{ url_for('static', filename='images/class_distribution.png') }}" alt="Weather Class Distribution Chart">
+                </div>
+            </div>
+
+            <div class="glass-card chart-card">
+                <h2 class="chart-title">Per-Class Evaluation</h2>
+                <p class="chart-caption">Exact scikit-learn classification report metrics</p>
+                {% set icons = {'Rainy': '🌧️', 'Cloudy': '☁️', 'Sunny': '☀️', 'Snowy': '❄️'} %}
+                <div class="metrics-table-wrap">
+                    <table class="metrics-table">
+                        <thead>
+                            <tr>
+                                <th>Condition</th>
+                                <th>Precision</th>
+                                <th>Recall</th>
+                                <th>F1-Score</th>
+                                <th>Support</th>
+                            </tr>
+                        </thead>
+                        <tbody class="tabular-nums">
+                            {% for name in class_names %}
+                            {% set row = metrics.per_class[name] %}
+                            <tr>
+                                <td>
+                                    <span class="class-badge">
+                                        <span>{{ icons.get(name, '') }}</span>
+                                        <span>{{ name }}</span>
+                                    </span>
+                                </td>
+                                <td>{{ "%.1f"|format(row.precision * 100) }}%</td>
+                                <td>{{ "%.1f"|format(row.recall * 100) }}%</td>
+                                <td>{{ "%.1f"|format(row.f1_score * 100) }}%</td>
+                                <td>{{ "{:,}".format(row.support) }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

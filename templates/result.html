@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}{{ result.visual.label }} Prediction{% endblock %}
+
+{% block content %}
+<section class="page-section">
+    <div class="container">
+        <div class="result-layout">
+            <!-- Primary Prediction Hero Card -->
+            <div class="result-hero-card theme-{{ result.visual.key }}">
+                <div class="result-hero-glow" aria-hidden="true"></div>
+
+                <div class="result-top-row">
+                    <span class="result-eyebrow">Predicted Condition</span>
+                    <span class="result-badge">
+                        <span>{{ result.visual.emoji }}</span>
+                        <span>{{ result.visual.label }}</span>
+                    </span>
+                </div>
+
+                <div class="result-main-row">
+                    <div class="result-icon-wrap" aria-hidden="true">
+                        {% if result.visual.key == 'rainy' %}
+                        <svg width="56" height="56" viewBox="0 0 64 64" fill="none">
+                            <path d="M18 38h28c6.6 0 12-5.2 12-11.6 0-6-4.7-11-10.8-11.5C44.5 7.4 37.4 2 29 2 19.4 2 11.4 8.7 9.4 17.6 4.1 19.1.5 24 .5 29.7.5 34.4 4.2 38 9 38h9Z" transform="translate(2 4)" fill="#FFFFFF" fill-opacity="0.95"/>
+                            <line x1="22" y1="46" x2="18" y2="56" stroke="#BAE6FD" stroke-width="3.2" stroke-linecap="round"/>
+                            <line x1="33" y1="46" x2="29" y2="56" stroke="#BAE6FD" stroke-width="3.2" stroke-linecap="round"/>
+                            <line x1="44" y1="46" x2="40" y2="56" stroke="#BAE6FD" stroke-width="3.2" stroke-linecap="round"/>
+                        </svg>
+                        {% elif result.visual.key == 'cloudy' %}
+                        <svg width="56" height="56" viewBox="0 0 64 64" fill="none">
+                            <path d="M16 44h32c7.2 0 13-5.6 13-12.5 0-6.5-5.1-11.9-11.8-12.4C46.3 10.9 38.6 5 29.5 5c-10.4 0-19.1 7.2-21.3 16.8C3.2 23.4 0 28.1 0 33.6 0 39.3 4.8 44 10.7 44H16Z" transform="translate(1 6)" fill="#FFFFFF" fill-opacity="0.95"/>
+                        </svg>
+                        {% elif result.visual.key == 'sunny' %}
+                        <svg width="56" height="56" viewBox="0 0 64 64" fill="none">
+                            <circle cx="32" cy="32" r="14" fill="#FDE047"/>
+                            <g stroke="#FEF08A" stroke-width="3.2" stroke-linecap="round">
+                                <line x1="32" y1="6" x2="32" y2="12"/>
+                                <line x1="32" y1="52" x2="32" y2="58"/>
+                                <line x1="6" y1="32" x2="12" y2="32"/>
+                                <line x1="52" y1="32" x2="58" y2="32"/>
+                                <line x1="13.6" y1="13.6" x2="17.9" y2="17.9"/>
+                                <line x1="46.1" y1="46.1" x2="50.4" y2="50.4"/>
+                                <line x1="50.4" y1="13.6" x2="46.1" y2="17.9"/>
+                                <line x1="17.9" y1="46.1" x2="13.6" y2="50.4"/>
+                            </g>
+                        </svg>
+                        {% else %}
+                        <svg width="56" height="56" viewBox="0 0 64 64" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round">
+                            <line x1="32" y1="8" x2="32" y2="56"/>
+                            <line x1="11.2" y1="20" x2="52.8" y2="44"/>
+                            <line x1="52.8" y1="20" x2="11.2" y2="44"/>
+                            <polyline points="26 13 32 19 38 13"/>
+                            <polyline points="26 51 32 45 38 51"/>
+                            <polyline points="14 27 21 25 19 18"/>
+                            <polyline points="45 46 43 39 50 37"/>
+                        </svg>
+                        {% endif %}
+                    </div>
+
+                    <div>
+                        <h1 class="result-title">{{ result.visual.title }} {{ result.visual.emoji }}</h1>
+                        <p class="result-prob-line tabular-nums">
+                            Model-Estimated Probability: <strong>{{ result.confidence_pct }}%</strong>
+                        </p>
+                    </div>
+                </div>
+
+                <p class="result-tagline">{{ result.visual.tagline }}</p>
+
+                <div class="result-actions">
+                    <a href="{{ url_for('predict') }}" class="btn btn-white">
+                        Predict Again
+                    </a>
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-translucent">
+                        Model Insights
+                    </a>
+                </div>
+            </div>
+
+            <!-- Class Probability Distribution -->
+            <div class="glass-card prob-card">
+                <h2 class="card-heading">Class Probability Distribution</h2>
+                <div class="prob-list">
+                    {% for item in result.probabilities %}
+                    <div class="prob-row {% if item.is_predicted %}is-top{% endif %}">
+                        <div class="prob-row-header">
+                            <span class="prob-name">
+                                <span>{{ item.emoji }}</span>
+                                <span>{{ item.name }}</span>
+                            </span>
+                            <span class="prob-pct tabular-nums">{{ item.pct }}%</span>
+                        </div>
+                        <div class="prob-track" role="progressbar" aria-valuenow="{{ item.pct }}" aria-valuemin="0" aria-valuemax="100" aria-label="{{ item.name }} probability">
+                            <div class="prob-fill fill-{{ item.key }}" data-width="{{ item.pct }}"></div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Submitted Environmental Parameters -->
+        <div class="summary-section">
+            <div class="glass-card summary-card">
+                <h2 class="card-heading">Submitted Environmental Parameters</h2>
+                <div class="summary-grid">
+                    {% for item in summary_items %}
+                    <div class="summary-pill">
+                        <div class="summary-pill-label">{{ item.label }}</div>
+                        <div class="summary-pill-val tabular-nums">
+                            {{ item.value }}{% if item.unit %} <span class="summary-pill-unit">{{ item.unit }}</span>{% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

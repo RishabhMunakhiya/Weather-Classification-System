@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<section class="hero-section">
+    <div class="sky-clouds" aria-hidden="true">
+        <svg class="drift-cloud drift-cloud-1" viewBox="0 0 320 140" fill="none">
+            <path d="M56 112h204c24.3 0 44-18.8 44-42 0-21.5-16.8-39.4-38.4-41.7C257 12.1 239.4 2 219.2 2c-22.2 0-41.6 13-49.7 32.1-6.5-3.2-13.9-5-21.7-5-25.8 0-47 20-49.3 45.4C73.6 76.2 56 92.6 56 112Z" fill="#FFFFFF"/>
+        </svg>
+        <svg class="drift-cloud drift-cloud-2" viewBox="0 0 320 140" fill="none">
+            <path d="M40 118h224c22.1 0 40-17.2 40-38.5S286.1 41 264 41c-4.7 0-9.2.8-13.4 2.2C240.3 20.6 217 5 189.8 5c-29.8 0-54.9 19.6-62.6 46.2-5.4-1.8-11.2-2.7-17.2-2.7-26.2 0-47.9 18.8-51.4 43.3C47.7 95.3 40 105.8 40 118Z" fill="#FFFFFF"/>
+        </svg>
+        <svg class="drift-cloud drift-cloud-3" viewBox="0 0 320 140" fill="none">
+            <path d="M62 114h196c21.5 0 39-16.7 39-37.3 0-19.5-15.6-35.5-35.6-37.1C252.2 21.8 233 9.5 210.8 9.5c-24.1 0-44.9 14.3-53.5 34.7-6.1-2.5-12.8-3.8-19.8-3.8-26.7 0-48.8 19.3-52.2 44.3C72.2 88.2 62 100 62 114Z" fill="#FFFFFF"/>
+        </svg>
+    </div>
+
+    <div class="container hero-grid">
+        <div class="hero-copy">
+            <div class="hero-badge">
+                <span class="hero-badge-dot" aria-hidden="true"></span>
+                <span>Environmental Intelligence · {{ metrics.accuracy_pct }}% Accuracy</span>
+            </div>
+
+            <h1 class="hero-heading">Understand the weather.</h1>
+            <p class="hero-subtitle">Smart weather classification powered by machine learning.</p>
+
+            <div class="hero-actions">
+                <a href="{{ url_for('predict') }}" class="btn btn-primary">
+                    <span>Check Weather</span>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="5" y1="12" x2="19" y2="12"/>
+                        <polyline points="12 5 19 12 12 19"/>
+                    </svg>
+                </a>
+                <a href="{{ url_for('dashboard') }}" class="hero-secondary-link">
+                    <span>Model Insights</span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="9 18 15 12 9 6"/>
+                    </svg>
+                </a>
+            </div>
+
+            <p class="hero-footnote">Powered by Logistic Regression</p>
+        </div>
+
+        <div class="weather-stage" aria-hidden="true">
+            <div class="atmosphere-orb">
+                <svg width="128" height="106" viewBox="0 0 128 106" fill="none">
+                    <defs>
+                        <linearGradient id="sunOrb" x1="68" y1="8" x2="108" y2="52" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#FDE047"/>
+                            <stop offset="100%" stop-color="#F59E0B"/>
+                        </linearGradient>
+                        <linearGradient id="cloudOrb" x1="20" y1="36" x2="104" y2="92" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#FFFFFF"/>
+                            <stop offset="100%" stop-color="#E0F2FE"/>
+                        </linearGradient>
+                    </defs>
+                    <circle cx="86" cy="32" r="22" fill="url(#sunOrb)"/>
+                    <path d="M30 84h66c12.1 0 22-9.5 22-21.3 0-11.2-8.9-20.4-20.3-21.2C93 27.6 79.8 18 64.3 18c-17.1 0-31.5 11.4-35.8 27-10.3 2-18.1 10.9-18.1 21.6 0 10 8.8 17.4 19.6 17.4Z" fill="url(#cloudOrb)" stroke="#BAE6FD" stroke-width="1.5"/>
+                </svg>
+
+                <div class="temp-readout tabular-nums">
+                    <span class="temp-value">19.1</span>
+                    <span class="temp-unit">°C</span>
+                </div>
+                <span class="temp-caption">Dataset Mean Profile</span>
+            </div>
+
+            <div class="float-chip float-chip-rainy">
+                <span>🌧️</span>
+                <span>Rainy</span>
+            </div>
+            <div class="float-chip float-chip-sunny">
+                <span>☀️</span>
+                <span>Sunny</span>
+            </div>
+            <div class="float-chip float-chip-cloudy">
+                <span>☁️</span>
+                <span>Cloudy</span>
+            </div>
+            <div class="float-chip float-chip-snowy">
+                <span>❄️</span>
+                <span>Snowy</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="condition-strip-section">
+    <div class="container">
+        <div class="condition-strip">
+            <div class="glass-card condition-tile">
+                <div class="condition-tile-icon tile-rainy">🌧️</div>
+                <div>
+                    <div class="condition-tile-name">Rainy</div>
+                    <div class="condition-tile-meta">High humidity & rain</div>
+                </div>
+            </div>
+            <div class="glass-card condition-tile">
+                <div class="condition-tile-icon tile-cloudy">☁️</div>
+                <div>
+                    <div class="condition-tile-name">Cloudy</div>
+                    <div class="condition-tile-meta">Dense overcast sky</div>
+                </div>
+            </div>
+            <div class="glass-card condition-tile">
+                <div class="condition-tile-icon tile-sunny">☀️</div>
+                <div>
+                    <div class="condition-tile-name">Sunny</div>
+                    <div class="condition-tile-meta">Clear sky & high UV</div>
+                </div>
+            </div>
+            <div class="glass-card condition-tile">
+                <div class="condition-tile-icon tile-snowy">❄️</div>
+                <div>
+                    <div class="condition-tile-name">Snowy</div>
+                    <div class="condition-tile-meta">Freezing precipitation</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
